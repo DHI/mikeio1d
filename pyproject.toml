@@ -43,9 +43,8 @@ dependencies = [
     "numpy",
     "pandas>=2.1.0",
     "matplotlib",
-    # mikecore preloads the MIKE Core native libraries that the .NET assemblies P/Invoke on
-    # Linux. 1.0.0 renamed them (libpfs2004-mikecore-python.so, ...), so they no longer
-    # satisfy the dependencies of the libraries in mikeio1d/bin. See MikePath.
+    # mikecore 1.0.0 breaks loading the native libraries in mikeio1d/bin on Linux.
+    # See MikePath.setup_mike_installation_linux.
     'mikecore<1.0.0; platform_system=="Linux"',
 ]
 

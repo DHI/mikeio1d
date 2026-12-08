@@ -108,7 +108,7 @@ class MikePath:
         # and initialization of the libraries.
         #
         # The libraries in mikeio1d/bin have no RUNPATH, and libpfs2004.so and libirng.so have
-        # no SONAME, so preloading them by path does not satisfy the dependencies of
+        # no SONAME, so loading the bin/ copies by path would not satisfy the dependencies of
         # bin/libeum.so. It works only because mikecore<1.0.0 loads libraries under the same
         # names, which the dynamic linker then reuses. mikecore 1.0.0 renamed its libraries,
         # hence the version cap in pyproject.toml.

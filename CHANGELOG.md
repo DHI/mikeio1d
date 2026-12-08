@@ -5,7 +5,9 @@
 ### Fixed
 - On Linux, reading results failed with `DllNotFoundException: Unable to load shared library 'eum'`
   (`libpfs2004.so: cannot open shared object file`) when mikecore 1.0.0 was installed. The
-  mikecore dependency is now capped below 1.0.0.
+  mikecore dependency is now capped below 1.0.0 (#270). Until mikeio1d supports mikecore 1.0,
+  it cannot be installed alongside mikeio 3.6.0 or later on Linux, which requires
+  mikecore>=1.0.0.
 
 ## [1.5.1] - 2026-10-28
 
