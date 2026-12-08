@@ -54,3 +54,24 @@ def test_reads_results_without_mikecore():
     )
     result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux native libraries")
+def test_native_libraries_do_not_need_libnsl():
+    # Xerces is linked against libnsl.so.2 without using it, and recent Ubuntu doesn't install
+    # it. The install removes the dependency (NuGetRetriever.remove_unused_needed).
+    import shutil
+    from pathlib import Path
+
+    from mikeio1d.mikepath import MikePath
+
+    readelf = shutil.which("readelf")
+    if readelf is None:
+        pytest.skip("readelf not available")
+    libraries = sorted(Path(MikePath.mikeio1d_bin_path).glob("*.so*"))
+    assert libraries
+    for library in libraries:
+        dynamic = subprocess.run(
+            [readelf, "-d", str(library)], check=True, capture_output=True, text=True
+        ).stdout
+        assert "libnsl.so" not in dynamic, library.name

@@ -28,7 +28,7 @@ Linux users will need to install .NET runtime. For Ubuntu, you can install .NET 
 
 `sudo apt install dotnet-runtime-8.0`
 
-On Linux, MIKE IO 1D needs glibc 2.33 or later (e.g. Ubuntu 22.04, Debian 12, RHEL 9) and `libnsl.so.2` (`sudo apt install libnsl2` on Ubuntu/Debian).
+On Linux, MIKE IO 1D needs glibc 2.33 or later (e.g. Ubuntu 22.04, Debian 12, RHEL 9).
 
 Or development version:
 
