@@ -106,6 +106,12 @@ class MikePath:
         # which helps to resolve them without LD_LIBRARY_PATH.
         # Also it performs ctypes.CDLL statements to load the libraries
         # and initialization of the libraries.
+        #
+        # The libraries in mikeio1d/bin have no RUNPATH, and libpfs2004.so and libirng.so have
+        # no SONAME, so preloading them by path does not satisfy the dependencies of
+        # bin/libeum.so. It works only because mikecore<1.0.0 loads libraries under the same
+        # names, which the dynamic linker then reuses. mikecore 1.0.0 renamed its libraries,
+        # hence the version cap in pyproject.toml.
         import mikecore
 
         runtime_config = os.path.join(
