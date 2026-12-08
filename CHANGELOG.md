@@ -4,10 +4,15 @@
 
 ### Fixed
 - On Linux, reading results failed with `DllNotFoundException: Unable to load shared library 'eum'`
-  (`libpfs2004.so: cannot open shared object file`) when mikecore 1.0.0 was installed. The
-  mikecore dependency is now capped below 1.0.0 (#270). Until mikeio1d supports mikecore 1.0,
-  it cannot be installed alongside mikeio 3.6.0 or later on Linux, which requires
-  mikecore>=1.0.0.
+  (`libpfs2004.so: cannot open shared object file`) when mikecore 1.0.0 was installed. mikeio1d
+  no longer depends on mikecore: its own native libraries now resolve each other (#270).
+
+### Changed
+- DHI MIKE 1D .NET libraries upgraded from 23.0.3 to 25.0.3.
+- On Linux, the MIKE Core native libraries come from `DHI.MikeCore.Linux.ubuntu22` 23.0.3 instead
+  of `DHI.MikeCore.Linux.rhel7` 20.0.0. Linux now needs glibc 2.33 or later and `libnsl.so.2`,
+  and the wheel is tagged `manylinux_2_33_x86_64`.
+- mikecore is no longer a dependency.
 
 ## [1.5.1] - 2026-10-28
 

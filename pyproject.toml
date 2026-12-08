@@ -43,9 +43,6 @@ dependencies = [
     "numpy",
     "pandas>=2.1.0",
     "matplotlib",
-    # mikecore 1.0.0 breaks loading the native libraries in mikeio1d/bin on Linux.
-    # See MikePath.setup_mike_installation_linux.
-    'mikecore<1.0.0; platform_system=="Linux"',
 ]
 
 [project.optional-dependencies]

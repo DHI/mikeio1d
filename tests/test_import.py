@@ -1,4 +1,5 @@
 import importlib
+import subprocess
 import sys
 import warnings
 
@@ -36,3 +37,20 @@ def test_can_import_queries_from_res1d():
 
 def test_can_import_mike1d_quantities_from_res1d():
     from mikeio1d.res1d import mike1d_quantities
+
+
+def test_reads_results_without_mikecore():
+    # mikeio1d used to rely on importing mikecore to load the MIKE Core native libraries on
+    # Linux, which broke when mikecore 1.0.0 renamed them. Block mikecore in a fresh process
+    # so a dependency on it fails here even when it is installed.
+    from .testdata import testdata
+
+    script = (
+        "import sys\n"
+        "sys.modules['mikecore'] = None\n"
+        "import mikeio1d\n"
+        f"df = mikeio1d.open({testdata.network_res1d!r}).read()\n"
+        "assert not df.empty\n"
+    )
+    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

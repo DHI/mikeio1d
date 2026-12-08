@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 MIKE IO 1D is a Python package for reading and manipulating MIKE 1D result files (res1d, res, resx, out, xns11 formats). It uses .NET interoperability via `pythonnet` to access DHI MIKE 1D libraries bundled in `src/mikeio1d/bin/`.
 
-The package is fundamentally a Python wrapper around the [DHI MIKE 1D .NET library](https://docs.mikepoweredbydhi.com/engine_libraries/mike1d/mike1d_api/). The key .NET namespaces are `DHI.Mike1D.ResultDataAccess`, `DHI.Mike1D.Generic`, and `DHI.Mike1D.CrossSectionModule`. The .NET assemblies (version 23.0.3) are downloaded from NuGet at install time and placed in `src/mikeio1d/bin/`.
+The package is fundamentally a Python wrapper around the [DHI MIKE 1D .NET library](https://docs.mikepoweredbydhi.com/engine_libraries/mike1d/mike1d_api/). The key .NET namespaces are `DHI.Mike1D.ResultDataAccess`, `DHI.Mike1D.Generic`, and `DHI.Mike1D.CrossSectionModule`. The .NET assemblies (version 25.0.3) are downloaded from NuGet at install time and placed in `src/mikeio1d/bin/`. On Linux, the MIKE Core native libraries come from `DHI.MikeCore.Linux.ubuntu22` (23.0.3, the newest Linux build on nuget.org).
 
 **Requirements:** Python 3.13–3.15 (64-bit only), `uv` package manager, .NET 8.0 Runtime (Linux) or VC++ redistributables (Windows).
 

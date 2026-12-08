@@ -100,20 +100,9 @@ class MikePath:
     @staticmethod
     def setup_mike_installation_linux():
         """Set up MIKE installation on Linux."""
-        # This mikecore import statement is for resolution of MIKE Core native libraries on Linux.
-        # Note that setting LD_LIBRARY_PATH in the process has no effect.
-        # The mikecore has patchelfed MIKE Core libraries,
-        # which helps to resolve them without LD_LIBRARY_PATH.
-        # Also it performs ctypes.CDLL statements to load the libraries
-        # and initialization of the libraries.
-        #
-        # The libraries in mikeio1d/bin have no RUNPATH, and libpfs2004.so and libirng.so have
-        # no SONAME, so loading the bin/ copies by path would not satisfy the dependencies of
-        # bin/libeum.so. It works only because mikecore<1.0.0 loads libraries under the same
-        # names, which the dynamic linker then reuses. mikecore 1.0.0 renamed its libraries,
-        # hence the version cap in pyproject.toml.
-        import mikecore
-
+        # The MIKE Core native libraries in mikeio1d/bin (DHI.MikeCore.Linux.ubuntu22) carry
+        # RUNPATH=$ORIGIN, so when .NET loads bin/libeum.so it finds libpfs2004.so and the other
+        # dependencies next to it. Setting LD_LIBRARY_PATH in the process would have no effect.
         runtime_config = os.path.join(
             MikePath.mike_bin_path, "DHI.Mike1D.Application.runtimeconfig.json"
         )

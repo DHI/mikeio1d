@@ -40,7 +40,7 @@ class NuGetRetriever:
     bin_dir_name = os.path.join("src", "mikeio1d", "bin")
 
     # Default version of DHI NuGet packages to retrieve
-    version_default = "23.0.3"
+    version_default = "25.0.3"
 
     # DHI NuGet packages to install
     package_names = [
@@ -58,14 +58,16 @@ class NuGetRetriever:
         "NetTopologySuite",
     ]
 
+    # MIKE Core native libraries for Linux. Its libraries carry RUNPATH=$ORIGIN, so they
+    # resolve each other from mikeio1d/bin. No 25.x build is published on nuget.org yet.
     package_names_linux = [
-        "DHI.MikeCore.Linux.rhel7",
+        "DHI.MikeCore.Linux.ubuntu22",
     ]
 
     version_map = {
-        "DHI.corlib": "1.0.0",
+        "DHI.corlib": "1.0.1",
         "NetTopologySuite": "2.0.0",
-        "DHI.MikeCore.Linux.rhel7": "20.0.0",
+        "DHI.MikeCore.Linux.ubuntu22": "23.0.3",
     }
 
     # Builds to include
@@ -152,11 +154,12 @@ class NuGetRetriever:
         return path_stripped
 
     def create_file_list_to_copy(self):
-        start_dir = os.path.join(self.path, self.nuget_dir_name)
         extensions = self.extensions
         files = []
 
-        for directory, _, _ in os.walk(start_dir):
+        # Only the packages being installed: the nuget dir also keeps earlier versions.
+        directories = [d for info in self.package_infos for d, _, _ in os.walk(info.dir_name)]
+        for directory in directories:
             for extension in extensions:
                 file_candidates = glob(os.path.join(directory, extension))
 
