@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
 ### Fixed
 - On Linux, reading results failed with `DllNotFoundException: Unable to load shared library 'eum'`
   (`libpfs2004.so: cannot open shared object file`) when mikecore 1.0.0 was installed. mikeio1d
@@ -20,7 +22,7 @@
 ### Fixed
 - Python support warning now correctly recognizes patch versions within a supported minor range (e.g., Python 3.15.2).
 
-## [1.5.0]
+## [1.5.0] - 2026-10-28
 
 ### Added
 - Support for Python 3.15 and dropped support for Python 3.12, following [Scientific Python SPEC 0](https://scientific-python.org/specs/spec-0000/).
@@ -376,8 +378,11 @@ This is primarily a maintenance release, bundling a few cross-section bug fixes 
 - Reading of res1d and xns11 files into pandas data frames
 
 
-[unreleased]: https://github.com/DHI/mikeio1d/compare/v1.4.0...HEAD
-[1.4.0]: https://github.com/DHI/mikeio1d/releases/tag/v1.4.0
+[unreleased]: https://github.com/DHI/mikeio1d/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/DHI/mikeio1d/releases/tag/v1.6.0
+[1.5.1]: https://github.com/DHI/mikeio1d/releases/tag/v1.5.1
+[1.5.0]: https://github.com/DHI/mikeio1d/releases/tag/v1.5.0
+[1.4.0]: https://github.com/DHI/mikeio1d/releases/tag/1.4.0
 [1.3.1]: https://github.com/DHI/mikeio1d/releases/tag/v1.3.1
 [1.3.0]: https://github.com/DHI/mikeio1d/releases/tag/v1.3.0
 [1.2.0]: https://github.com/DHI/mikeio1d/releases/tag/v1.2.0
