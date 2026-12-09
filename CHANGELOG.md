@@ -9,7 +9,7 @@
 
 ### Changed
 - DHI MIKE 1D .NET libraries upgraded from 23.0.3 to 25.0.3.
-- On Linux, the MIKE Core native libraries come from `DHI.MikeCore.Linux.ubuntu22` 23.0.3 instead
+- On Linux, the MIKE Core native libraries come from `DHI.MikeCore.Linux.ubuntu22` 25.0.3 instead
   of `DHI.MikeCore.Linux.rhel7` 20.0.0. Linux now needs glibc 2.33 or later, and the wheel is
   tagged `manylinux_2_33_x86_64`. The install removes the bundled Xerces library's unused
   dependency on `libnsl.so.2`, which recent Ubuntu doesn't install.
