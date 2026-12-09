@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "patchelf; sys_platform == 'linux'"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel.hooks.custom]
@@ -43,7 +43,6 @@ dependencies = [
     "numpy",
     "pandas>=2.1.0",
     "matplotlib",
-    'mikecore; platform_system=="Linux"',
 ]
 
 [project.optional-dependencies]

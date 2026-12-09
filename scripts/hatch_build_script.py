@@ -50,7 +50,7 @@ class BuildHook(BuildHookInterface):
     def _get_platform(self):
         platform = sysconfig.get_platform()
         if platform.startswith("linux"):
-            return "manylinux2010_x86_64"
+            return "manylinux_2_33_x86_64"
         elif platform.startswith("win"):
             return "win_amd64"
         else:

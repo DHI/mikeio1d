@@ -2,6 +2,8 @@
 
 import os
 import shutil
+import subprocess
+import sysconfig
 import urllib.request
 import zipfile
 import platform
@@ -40,7 +42,7 @@ class NuGetRetriever:
     bin_dir_name = os.path.join("src", "mikeio1d", "bin")
 
     # Default version of DHI NuGet packages to retrieve
-    version_default = "23.0.3"
+    version_default = "25.0.3"
 
     # DHI NuGet packages to install
     package_names = [
@@ -58,14 +60,15 @@ class NuGetRetriever:
         "NetTopologySuite",
     ]
 
+    # MIKE Core native libraries for Linux. Its libraries carry RUNPATH=$ORIGIN, so they
+    # resolve each other from mikeio1d/bin. Same version as the managed packages.
     package_names_linux = [
-        "DHI.MikeCore.Linux.rhel7",
+        "DHI.MikeCore.Linux.ubuntu22",
     ]
 
     version_map = {
-        "DHI.corlib": "1.0.0",
+        "DHI.corlib": "1.0.1",
         "NetTopologySuite": "2.0.0",
-        "DHI.MikeCore.Linux.rhel7": "20.0.0",
     }
 
     # Builds to include
@@ -73,6 +76,10 @@ class NuGetRetriever:
         "Windows": ["netstandard2.0", "net45", "net47", "win-x64"],
         "Linux": ["netstandard2.0", "linux-x64"],
     }
+
+    # Linked but unused dependencies to remove from the Linux native libraries. Xerces imports
+    # no symbols from libnsl, and recent Ubuntu (e.g. the 26.04 GitHub runner) doesn't install it.
+    unused_needed_linux = ["libnsl.so.2"]
 
     # Files with these extensions copy
     extensions = ["*.dll", "*.pfs", "*.ubg", "*.xml", "*.so", "*.so.5"]
@@ -88,6 +95,8 @@ class NuGetRetriever:
         self.download_packages()
         self.extract_packages()
         self.copy_packages_to_bin()
+        if platform.system() == "Linux":
+            self.remove_unused_needed()
 
     def refine_package_names_list(self):
         is_linux = platform.system() == "Linux"
@@ -140,6 +149,40 @@ class NuGetRetriever:
             destination_file = os.path.join(destination, file_name)
             shutil.copy2(source_file, destination_file)
 
+    def remove_unused_needed(self):
+        patchelf = self.find_patchelf()
+        bin_dir = os.path.join(self.path, self.bin_dir_name)
+        for library in sorted(Path(bin_dir).glob("*.so*")):
+            needed = subprocess.run(
+                [patchelf, "--print-needed", str(library)],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.split()
+            unused = [name for name in self.unused_needed_linux if name in needed]
+            if not unused:
+                continue
+            print(f"    Removing unused dependencies {unused} from: {library.name}")
+            args = [patchelf]
+            for name in unused:
+                args += ["--remove-needed", name]
+            subprocess.run([*args, str(library)], check=True)
+
+    @staticmethod
+    def find_patchelf():
+        # The patchelf build requirement installs it into the build environment's scripts
+        # directory, which is not always on PATH.
+        candidates = [
+            shutil.which("patchelf"),
+            os.path.join(sysconfig.get_path("scripts"), "patchelf"),
+        ]
+        for candidate in candidates:
+            if candidate and os.path.isfile(candidate):
+                return candidate
+        raise FileNotFoundError(
+            "patchelf is needed to install MIKE IO 1D on Linux: pip install patchelf"
+        )
+
     def strip_source_file_path(self, file_path):
         path = Path(file_path)
         path_stripped = path.parts[-1]
@@ -152,11 +195,12 @@ class NuGetRetriever:
         return path_stripped
 
     def create_file_list_to_copy(self):
-        start_dir = os.path.join(self.path, self.nuget_dir_name)
         extensions = self.extensions
         files = []
 
-        for directory, _, _ in os.walk(start_dir):
+        # Only the packages being installed: the nuget dir also keeps earlier versions.
+        directories = [d for info in self.package_infos for d, _, _ in os.walk(info.dir_name)]
+        for directory in directories:
             for extension in extensions:
                 file_candidates = glob(os.path.join(directory, extension))
 

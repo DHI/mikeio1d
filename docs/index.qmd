@@ -26,6 +26,7 @@ pip install mikeio1d
 -   Python x64 3.13 - 3.15
 -   (Windows) [VC++ redistributables](https://support.microsoft.com/en-us/help/2977003/the-latest-supported-visual-c-downloads%3E) (already installed if you have MIKE)
 -   (Linux) [.NET Runtime](https://learn.microsoft.com/en-us/dotnet/core/install/linux) (not installed by default)
+-   (Linux) glibc 2.33 or later (e.g. Ubuntu 22.04, Debian 12, RHEL 9)
 :::
 
 ::: {.callout-tip collapse="true" title="Using MIKE IO 1D with Linux?"}
