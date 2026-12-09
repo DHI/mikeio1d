@@ -9,7 +9,7 @@
 
 ## Decision
 
-Remove .NET DLLs from source control. Retrieve them via NuGet at build time using a hatch build hook. The build process also compiles a C# utility library (`DHI.Mike1D.MikeIO`) that provides helper functionality bridging Python and .NET.
+Remove .NET DLLs from source control. Retrieve them via NuGet at build time using a hatch build hook. The build process also compiles a C# utility library (`DHI.Mike1D.MikeIO`) that provides helper functionality bridging Python and .NET (see [ADR-010](010-csharp-utility-library.md)).
 
 ## Alternatives Considered
 
