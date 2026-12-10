@@ -47,10 +47,26 @@ namespace DHI.Mike1D.MikeIO
     }
 
     /// <summary>
-    /// Copies the given data entries into memory specified by a pointer.
+    /// Copies the given data entries into memory specified by a pointer, expecting
+    /// each data entry to have as many values as the result data has time steps.
     /// </summary>
     public void CopyData(IntPtr intPointer, List<DataEntry> dataEntries)
     {
+      CopyData(intPointer, dataEntries, _resultData.NumberOfTimeSteps);
+    }
+
+    /// <summary>
+    /// Copies the given data entries into memory specified by a pointer.
+    /// <para>
+    /// The memory must hold <paramref name="numberOfTimeSteps"/> float values for
+    /// each data entry, one data entry after the other. A data entry whose time
+    /// series has a different length throws before any of it is written, so the
+    /// copy never writes past the end of the memory.
+    /// </para>
+    /// </summary>
+    public void CopyData(IntPtr intPointer, List<DataEntry> dataEntries, int numberOfTimeSteps)
+    {
+      int size = sizeof(float);
 
       foreach (var dataEntry in dataEntries)
       {
@@ -58,12 +74,15 @@ namespace DHI.Mike1D.MikeIO
         var elementIndex = dataEntry.ElementIndex;
 
         float[] data = dataItem.CreateTimeSeriesData(elementIndex);
-        int length = data.Length;
+        if (data.Length != numberOfTimeSteps)
+          throw new ArgumentException(
+            $"Time series of '{dataItem.Quantity.Id}' in {dataItem.ItemTypeGroup} {dataItem.NumberWithinGroup}, " +
+            $"element {elementIndex}, has {data.Length} values, " +
+            $"but {numberOfTimeSteps} time steps were expected.",
+            nameof(numberOfTimeSteps));
 
-        Marshal.Copy(data, 0, intPointer, length);
-
-        int size = sizeof(float);
-        intPointer = IntPtr.Add(intPointer, length * size);
+        Marshal.Copy(data, 0, intPointer, numberOfTimeSteps);
+        intPointer = IntPtr.Add(intPointer, numberOfTimeSteps * size);
       }
     }
   }
