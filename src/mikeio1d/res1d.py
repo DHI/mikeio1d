@@ -34,8 +34,7 @@ from .result_network import ResultReaches
 from .result_network import ResultStructures
 from .result_network import ResultGlobalDatas
 from .result_reader_writer import ResultMerger
-from .result_reader_writer import ResultReaderCreator
-from .result_reader_writer import ResultReaderType
+from .result_reader_writer import ResultReaderCopier
 from .result_reader_writer import ResultWriter
 from .filter import ResultFilter
 from .filter import TimeFilter
@@ -145,8 +144,7 @@ class Res1D:
             ]
         )
 
-        self.reader = ResultReaderCreator.create(
-            result_reader_type=ResultReaderType.COPIER,
+        self.reader = ResultReaderCopier(
             res1d=self,
             file_path=file_path,
             filter=self.filter,

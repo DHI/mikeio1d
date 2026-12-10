@@ -17,7 +17,7 @@ The first use is reading into pandas. `ResultReaderCopier` allocates one NumPy a
 
 The array is `float32`, because MIKE 1D stores its time data as 32-bit floats.
 
-`ResultReaderCopier` became the default reader. The per-time-series path was kept as `ResultReaderQuery`, selectable through a `result_reader_type` argument to `Res1D`. That argument was removed in 2024, so `Res1D` now always uses the copier.
+`ResultReaderCopier` became the default reader. The per-time-series path was kept as `ResultReaderQuery`, selectable through a `result_reader_type` argument to `Res1D`, because it was not yet clear that the copier read every kind of result file correctly. The argument was removed in 2024. In 2026 `ResultReaderQuery` was removed too, along with `ResultReaderCreator` and `ResultReaderType`, which chose between the two readers; `Res1D` now constructs `ResultReaderCopier` directly.
 
 ## Alternatives Considered
 
