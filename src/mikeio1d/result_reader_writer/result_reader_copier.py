@@ -94,7 +94,7 @@ class ResultReaderCopier(ResultReader):
 
         data_pointer = data_array.ctypes.data
         data_pointer_net = IntPtr(data_pointer)
-        self.result_data_copier.CopyData(data_pointer_net, data_entries)
+        self.result_data_copier.CopyData(data_pointer_net, data_entries, number_of_timesteps)
 
         columns = self.create_column_index(timeseries_ids, column_mode=column_mode)
 

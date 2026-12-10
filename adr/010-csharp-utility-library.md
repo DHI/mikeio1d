@@ -29,7 +29,7 @@ The array is `float32`, because MIKE 1D stores its time data as 32-bit floats.
 ## Consequences
 
 - Reading whole large files became about ten times faster (as reported in PR #52), and the DataFrames take half the memory they did as `float64`.
-- `CopyData` writes through a raw pointer without bounds checks. The caller must allocate a Fortran-ordered `float32` array of exactly (number of time steps × number of data entries); a wrong shape or dtype corrupts memory instead of raising. Only `ResultReaderCopier.create_data_frame` allocates it, and new callers should go through it.
+- `CopyData` writes through a raw pointer and cannot see the array behind it. The caller tells it how many time steps the array holds, and it throws before writing a time series that has a different number of values. The rest is up to the caller: the array must be Fortran-ordered `float32` with room for exactly (number of time steps × number of data entries) values, or the copy corrupts memory instead of raising. Only `ResultReaderCopier.create_data_frame` allocates it, and new callers should go through it.
 - The repository has C# code: changing it needs C#, and installing from source needs a .NET SDK (8.0 today). Wheels ship the compiled DLL, so users installing from PyPI need only the runtime.
 - The library compiles against the MIKE 1D assemblies in `src/mikeio1d/bin/`, so it must be rebuilt when they are upgraded. A failed build only prints an error during install, and shows up later as an import error of `DHI.Mike1D.MikeIO`.
 - The layer became the place for other work that would be slow through pythonnet: `ResultMerger` and the LTS mergers behind `Res1D.merge` ([PR #75](https://github.com/DHI/mikeio1d/pull/75), 2024).
