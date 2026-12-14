@@ -21,14 +21,12 @@ def testdata_name():
 
 @pytest.mark.slow
 @pytest.mark.parametrize("extension", [".res1d", ".res", ".resx", ".out"])
-@pytest.mark.parametrize("result_reader", ["copier", "query"])
-def test_mikeio1d_generates_expected_dataframe_for_filetype_read_all(result_reader, extension):
+def test_mikeio1d_generates_expected_dataframe_for_filetype_read_all(extension):
     for name in testdata_name():
         path = getattr(testdata, name)
         if not path.endswith(extension):
             continue
-        column_mode = ColumnMode.STRING if result_reader == "copier" else None
-        df = Res1D(path, result_reader_type=result_reader).read(column_mode=column_mode)
+        df = Res1D(path).read(column_mode=ColumnMode.STRING)
         df = df.loc[
             :, ~df.columns.duplicated()
         ]  # TODO: Remove this when column names are guaranteed unique
@@ -51,13 +49,12 @@ def sample_random_queries(res: Res1D) -> List[str]:
 
 @pytest.mark.slow
 @pytest.mark.parametrize("extension", [".res1d", ".res", ".resx", ".out"])
-@pytest.mark.parametrize("result_reader", ["copier", "query"])
-def test_mikeio1d_generates_dataframe_reading_time_series_ids(result_reader, extension):
+def test_mikeio1d_generates_dataframe_reading_time_series_ids(extension):
     for name in testdata_name():
         path = getattr(testdata, name)
         if not path.endswith(extension):
             continue
-        res = Res1D(path, result_reader_type=result_reader)
+        res = Res1D(path)
         sample_tsids = sample_random_time_series_ids(res)
         df = res.read(sample_tsids)
         assert len(df) > 0
@@ -65,13 +62,12 @@ def test_mikeio1d_generates_dataframe_reading_time_series_ids(result_reader, ext
 
 @pytest.mark.slow
 @pytest.mark.parametrize("extension", [".res1d", ".res", ".resx", ".out"])
-@pytest.mark.parametrize("result_reader", ["copier", "query"])
-def test_mikeio1d_generates_dataframe_reading_queries(result_reader, extension):
+def test_mikeio1d_generates_dataframe_reading_queries(extension):
     for name in testdata_name():
         path = getattr(testdata, name)
         if not path.endswith(extension):
             continue
-        res = Res1D(path, result_reader_type=result_reader)
+        res = Res1D(path)
         sample_queries = sample_random_queries(res)
         df = res.read(sample_queries)
         assert len(df) > 0

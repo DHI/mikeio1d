@@ -12,7 +12,7 @@ def test_mikeio1d_and_mikepluspy_coexistence(test_file_path):
     from mikeplus.engines import Engine1D
     from mikeio1d import Res1D
 
-    res1d = Res1D(test_file_path, result_reader_type="copier")
+    res1d = Res1D(test_file_path)
 
     df = res1d.read()
 

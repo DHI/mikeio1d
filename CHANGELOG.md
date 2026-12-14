@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Removed
+- The internal `ResultReaderQuery`, `ResultReaderCreator` and `ResultReaderType` in
+  `mikeio1d.result_reader_writer`. `Res1D` has always read through `ResultReaderCopier` since
+  its `result_reader_type` argument was removed in 1.0, so reading results is unchanged.
+
 ## [1.6.0] - 2026-12-09
 
 ### Fixed
