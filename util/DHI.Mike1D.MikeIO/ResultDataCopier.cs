@@ -66,8 +66,6 @@ namespace DHI.Mike1D.MikeIO
     /// </summary>
     public void CopyData(IntPtr intPointer, List<DataEntry> dataEntries, int numberOfTimeSteps)
     {
-      int size = sizeof(float);
-
       foreach (var dataEntry in dataEntries)
       {
         var dataItem = dataEntry.DataItem;
@@ -75,15 +73,28 @@ namespace DHI.Mike1D.MikeIO
 
         float[] data = dataItem.CreateTimeSeriesData(elementIndex);
         if (data.Length != numberOfTimeSteps)
-          throw new ArgumentException(
-            $"Time series of '{dataItem.Quantity.Id}' in {dataItem.ItemTypeGroup} {dataItem.NumberWithinGroup}, " +
-            $"element {elementIndex}, has {data.Length} values, " +
-            $"but {numberOfTimeSteps} time steps were expected.",
-            nameof(numberOfTimeSteps));
+          ThrowTimeSeriesLengthMismatch(dataEntry, data.Length, numberOfTimeSteps);
 
         Marshal.Copy(data, 0, intPointer, numberOfTimeSteps);
+
+        int size = sizeof(float);
         intPointer = IntPtr.Add(intPointer, numberOfTimeSteps * size);
       }
+    }
+
+    /// <summary>
+    /// Throws for a data entry whose time series has <paramref name="length"/> values
+    /// instead of the expected <paramref name="numberOfTimeSteps"/>.
+    /// </summary>
+    private static void ThrowTimeSeriesLengthMismatch(DataEntry dataEntry, int length, int numberOfTimeSteps)
+    {
+      var dataItem = dataEntry.DataItem;
+      string message =
+        $"Time series of '{dataItem.Quantity.Id}' in {dataItem.ItemTypeGroup} {dataItem.NumberWithinGroup}, " +
+        $"element {dataEntry.ElementIndex}, has {length} values, " +
+        $"but {numberOfTimeSteps} time steps were expected.";
+
+      throw new ArgumentException(message, nameof(numberOfTimeSteps));
     }
   }
 }
