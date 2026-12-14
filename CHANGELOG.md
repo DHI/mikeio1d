@@ -7,6 +7,11 @@
   `mikeio1d.result_reader_writer`. `Res1D` has always read through `ResultReaderCopier` since
   its `result_reader_type` argument was removed in 1.0, so reading results is unchanged.
 
+### Fixed
+- Reading a time series whose number of values differs from the result file's number of time
+  steps now raises `ArgumentException`. Before, a longer one wrote past the end of the
+  DataFrame's memory and a shorter one shifted the columns after it.
+
 ## [1.6.0] - 2026-12-09
 
 ### Fixed
