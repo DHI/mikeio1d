@@ -9,6 +9,7 @@ import pandas as pd
 from mikeio1d import Xns11
 from mikeio1d.cross_sections import CrossSection
 from mikeio1d.cross_sections import CrossSectionCollection
+from mikeio1d.cross_sections import Marker
 
 from .test_cross_section import create_xz_data
 
@@ -268,6 +269,24 @@ class TestCrossSectionCollectionUnits:
         expected_marker = list(csc.values())[0].markers
         assert gdf.marker.iloc[0] == str(expected_marker.marker[0])
         assert gdf.marker_label.iloc[0] == expected_marker.marker_label[0]
+
+    @pytest.mark.optional_dependency
+    @pytest.mark.parametrize("x_start", [0, 100, -25])
+    def test_to_geopandas_markers_location(self, x_start):
+        pytest.importorskip("geopandas")
+
+        x = [x_start + dx for dx in (0, 10, 20, 30, 40, 50)]
+        z = [5, 4, 0, 1, 4, 6]
+        xs = CrossSection.from_xz(x, z, location_id="loc", chainage=0, topo_id="topo")
+        xs.set_marker(Marker.LEFT_LEVEE_BANK, x[1])
+        xs.set_marker(Marker.RIGHT_LEVEE_BANK, x[4])
+        xs.coords = [(0, 0), (0, 50)]
+
+        gdf = CrossSectionCollection([xs]).to_geopandas(mode="markers")
+
+        assert gdf.marker.to_list() == ["1", "2", "3"]
+        assert gdf.geometry.x.to_list() == pytest.approx([0, 0, 0])
+        assert gdf.geometry.y.to_list() == pytest.approx([10, 20, 40])
 
     def test_add_xsection(self, many_dummy_cross_sections):
         csc = CrossSectionCollection(many_dummy_cross_sections[:10])
