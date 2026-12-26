@@ -512,11 +512,18 @@ class CrossSectionCollection(MutableMapping[tuple[LocationId, Chainage, TopoId],
 
         for xs in self.values():
             base_xs = xs._m1d_cross_section.BaseCrossSection
+            if base_xs.Points.Count == 0:
+                continue
+            # The section line covers all raw points, while max_width is only the width between
+            # the levee bank markers.
+            x_values = [point.X for point in base_xs.Points]
+            x_start = min(x_values)
+            x_span = max(x_values) - x_start
+            if x_span == 0:
+                continue
             for i, point in enumerate(base_xs.Points):
                 markers = [m for m in base_xs.GetMarkersOfPoint(i)]
                 if len(markers) == 0:
-                    continue
-                if xs.max_width is None or xs.max_width == 0:
                     continue
                 data["location_id"].append(xs.location_id)
                 data["chainage"].append(xs.chainage)
@@ -524,7 +531,9 @@ class CrossSectionCollection(MutableMapping[tuple[LocationId, Chainage, TopoId],
                 data["marker"].append(",".join(str(m) for m in markers))
                 data["marker_label"].append(",".join(Marker.pretty(m) for m in markers))
                 data["geometry"].append(
-                    xs.geometry.to_shapely().interpolate(point.X / xs.max_width, normalized=True)
+                    xs.geometry.to_shapely().interpolate(
+                        (point.X - x_start) / x_span, normalized=True
+                    )
                 )
 
         gdf = gpd.GeoDataFrame(data=data)

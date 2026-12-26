@@ -11,6 +11,9 @@
 - Reading a time series whose number of values differs from the result file's number of time
   steps now raises `ArgumentException`. Before, a longer one wrote past the end of the
   DataFrame's memory and a shorter one shifted the columns after it.
+- `CrossSectionCollection.to_geopandas(mode="markers")` placed markers at the wrong position along
+  the cross section line when the levee bank markers were not at the ends of the raw data, or when
+  its x coordinates did not start at 0.
 
 ## [1.6.0] - 2026-12-09
 
